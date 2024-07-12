@@ -57,10 +57,93 @@ result = weather_data.select(
 ```
 We model the expression on the right side of the assignment as a chain with two link patterns: One for the `select` function and one for the `drop_nulls` function. The pattern for the select function contains an aggregation (the argument list) with two part patterns: One for the plain column and one for the column with an alias.
 
-## JSON- or YAML-based Projections
-When we define projections in JSON or YAML, each projection corresponds to one object. Each object has a `type` field that indicates what kind of entity the object represents (e.g. root projection, subprojection or a certain type of parameter). Each projection object additionally has the field `name` and `description` and well as the fields `template`, where the pattern is specified, and the field `segmentWidgets`, where the widgets are specified as an array. All parameters used in the patterns are defined in the field `parameters` which contains an array of objects defining the parameters. In both the `template` and the `segmentWidgets`, the parameters are referenced by their names enclosed in `<% %>`.
+## YAML- or JSON-based Projections
+When we define projections in YAML or JSON, each projection corresponds to one object. Each object has a `type` field that indicates what kind of entity the object represents (e.g. root projection, subprojection or a certain type of parameter). Each projection object additionally has the field `name` and `description` and well as the fields `template`, where the pattern is specified, and the field `segmentWidgets`, where the widgets are specified as an array. All parameters used in the patterns are defined in the field `parameters` which contains an array of objects defining the parameters. In both the `template` and the `segmentWidgets`, the parameters are referenced by their names enclosed in `<% %>`.
 
 All JSON- and YAML-based projection definitions obey to the JSON schema defined [here](https://github.com/andretrump/puredit/blob/main/vscode-extension/extension/src/declarativeProjectionSchema.json). The following code samples show the projection definitions for our example above.
+
+```yaml
+- type: packageExtension
+  package: py-polars
+  rootProjections:
+  - type: rootProjection
+    name: Polars:Dataframe:Chain
+    description: Transform a dataframe.
+    template: "<%result%> = <%dataframeChain%>"
+    segmentWidgets: [ "Define <%result%> as transformation of" ]
+    parameters:
+    - type: argument
+      name: result
+      nodeTypes:
+        - identifier
+
+    - type: chain
+      name: dataframeChain
+      minimumLength: 1
+      startSubProjection:
+        type: chainStart
+        name: Polars:Dataframe:BaseDataframe
+        description: Dataframe to transform.
+        template: "<%sourceDataFrame%>"
+        segmentWidgets:
+        - "Dataframe <%sourceDataFrame%> transformed by"
+        parameters:
+        - type: argument
+          name: sourceDataFrame
+          nodeTypes:
+          - identifier
+
+      linkSubProjections:
+      - type: chainLink
+        name: Polars:Dataframe:SelectColumns
+        description: Drop all nulls in dataframe.
+        template: select<%columns%>
+        segmentWidgets:
+        - "selecting column(s)"
+        - "end columns"
+        parameters:
+        - type: aggregation
+          name: columns
+          nodeType: argument_list
+          partSubProjections:
+          - type: aggregationPart
+            name: Polars:Column
+            description: Column to select from a dataframe.
+            template: "<%columnName%>"
+            segmentWidgets:
+            - "<%columnName%>"
+            parameters:
+            - type: argument
+              name: columnName
+              nodeTypes:
+              - string
+
+          - type: aggregationPart
+            name: Polars:ColumnWithAlias
+            description: Column with alias to select from a dataframe.
+            template: "<%columnAlias%>=<%columnName%>"
+            segmentWidgets:
+            - "<%columnName%> as <%columnAlias%>"
+            parameters:
+            - type: argument
+              name: columnName
+              nodeTypes:
+              - string
+            - type: argument
+              name: columnAlias
+              nodeTypes:
+              - identifier
+
+      - type: chainLink
+        name: Polars:Dataframe:DropAllNulls
+        description: Drop all nulls in dataframe.
+        template: drop_nulls()
+        segmentWidgets:
+        - removing nulls in all columns
+        parameters: []
+```
+
+The JSON definition equivalent to the YAML definition above reads as follows:
 ```json
 [
   {
@@ -178,88 +261,6 @@ All JSON- and YAML-based projection definitions obey to the JSON schema defined 
 ]
 ```
 
-The YAML definition equivalent to the JSON definition above reads as follows:
-```yaml
-- type: packageExtension
-  package: py-polars
-  rootProjections:
-  - type: rootProjection
-    name: Polars:Dataframe:Chain
-    description: Transform a dataframe.
-    template: "<%result%> = <%dataframeChain%>"
-    segmentWidgets: [ "Define <%result%> as transformation of" ]
-    parameters:
-    - type: argument
-      name: result
-      nodeTypes:
-        - identifier
-
-    - type: chain
-      name: dataframeChain
-      minimumLength: 1
-      startSubProjection:
-        type: chainStart
-        name: Polars:Dataframe:BaseDataframe
-        description: Dataframe to transform.
-        template: "<%sourceDataFrame%>"
-        segmentWidgets:
-        - "Dataframe <%sourceDataFrame%> transformed by"
-        parameters:
-        - type: argument
-          name: sourceDataFrame
-          nodeTypes:
-          - identifier
-
-      linkSubProjections:
-      - type: chainLink
-        name: Polars:Dataframe:SelectColumns
-        description: Drop all nulls in dataframe.
-        template: select<%columns%>
-        segmentWidgets:
-        - "selecting column(s)"
-        - "end columns"
-        parameters:
-        - type: aggregation
-          name: columns
-          nodeType: argument_list
-          partSubProjections:
-          - type: aggregationPart
-            name: Polars:Column
-            description: Column to select from a dataframe.
-            template: "<%columnName%>"
-            segmentWidgets:
-            - "<%columnName%>"
-            parameters:
-            - type: argument
-              name: columnName
-              nodeTypes:
-              - string
-
-          - type: aggregationPart
-            name: Polars:ColumnWithAlias
-            description: Column with alias to select from a dataframe.
-            template: "<%columnAlias%>=<%columnName%>"
-            segmentWidgets:
-            - "<%columnName%> as <%columnAlias%>"
-            parameters:
-            - type: argument
-              name: columnName
-              nodeTypes:
-              - string
-            - type: argument
-              name: columnAlias
-              nodeTypes:
-              - identifier
-
-      - type: chainLink
-        name: Polars:Dataframe:DropAllNulls
-        description: Drop all nulls in dataframe.
-        template: drop_nulls()
-        segmentWidgets:
-        - removing nulls in all columns
-        parameters: []
-```
-
 ## TypeScript-based Projections
 The projections we defined in JSON and YAML above can also be defined in TypeScript. We begin by defining the root projection: To this end, we first define the required parameters using the helper functions imported from `@puredit/parser`. Notice how the chain parameter references the templates from the subprojections below. We then define the pattern as a tagged template string which is passed to the parser through the method `expressionPattern`.
 
@@ -325,7 +326,6 @@ export const baseDataframeSubProjection: SubProjection = {
 };
 ```
 
-
 ```typescript
 // select.ts
 import { simpleProjection, SubProjection } from "@puredit/projections";
@@ -350,7 +350,6 @@ export const selectSubProjection: SubProjection = {
 };
 ```
 
-
 ```typescript
 // column.ts
 import { arg } from "@puredit/parser";
@@ -368,7 +367,6 @@ export const columnSubProjection: SubProjection = {
   segmentWidgets: [widget],
 };
 ```
-
 
 ```typescript
 // columnWithAlias.ts
@@ -389,7 +387,6 @@ export const columnWithAliasSubProjection: SubProjection = {
 };
 ```
 
-
 ```typescript
 // dropAllNulls.ts
 import { simpleProjection, SubProjection } from "@puredit/projections";
@@ -405,3 +402,7 @@ export const dropAllNullsSubProjection: SubProjection = {
   segmentWidgets: [widget],
 };
 ```
+
+> Note that aggregations as in the pattern `select<%columns%>` always cover the begin and end token of the aggregated node type, in this case, the parentheses of the function call. Hence they may **never** appear in the pattern explicitly.
+
+> Also, the separator token of function calls, in Python the dot may not appear in the chain link patterns.
