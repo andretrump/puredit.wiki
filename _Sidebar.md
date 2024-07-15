@@ -1,10 +1,20 @@
-**[Home](https://github.com/andretrump/puredit/wiki)**
+## Menu
+<br/>
 
-**General**
+**:house:&nbsp;&nbsp;[Home](https://github.com/andretrump/puredit/wiki)**
+
+---
+
+**:grey_exclamation:&nbsp;&nbsp;General**
 - [About Projections](https://github.com/andretrump/puredit/wiki/About-Projections)
+---
 
-**For DSL Developers**
+**:performing_arts:&nbsp;&nbsp;For DSL Developers**
 - [Defining Projections](https://github.com/andretrump/puredit/wiki/Defining-Projections)
+    - [YAML- or JSON-based](https://github.com/andretrump/puredit/wiki/Defining-Projections#yaml--or-json-based-projections)
+    - [TypeScript-based](https://github.com/andretrump/puredit/wiki/Defining-Projections#typescript-based-projections)
+---
 
-**For Puredit Developers**
+**:wrench:&nbsp;&nbsp;For Framework Developers**
 - [Project Structure](https://github.com/andretrump/puredit/wiki/Project-Structure)
+<br/>

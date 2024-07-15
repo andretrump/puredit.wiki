@@ -3,7 +3,7 @@ On this page, we will explain the basic concepts of projections independently of
 **Definitions:**
 > A **projection** is a pair of a parametrized syntax tree pattern and 0..n dynamically rendered GUI widgets to display code that matches the synatx tree pattern in a different way.
 
-> A **projectional editor** is an editor that holds a set of projections and scans any opened code file for the patterns of the projections. If a projection's pattern matches, the correspoding code is replaced in the editor by the projection's widget.
+> A **projectional editor** is an editor that holds a set of projections and scans any opened code file for the patterns of the projections. If a projection's pattern matches, the correspoding code is replaced in the editor by the projection's widgets.
 
 ## The Structure of Projections
 To flexibly represent complex code structures, patterns, and hence also projections form a hierarchical structure. We therefore distinguish root projections and subprojections. As the name suggests, a root projection forms the root of a complex projection and can utilize multiple subprojections which in turn can utilize other subprojections such that projections can be nested arbitrarily deeply.
