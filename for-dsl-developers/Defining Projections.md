@@ -17,7 +17,7 @@ The field `template` is used to define the code pattern we want to match. In thi
 The field `segmentWidgets` is an array of strings defining the widgets to replace the code matched by the pattern. In this example, the pattern contains neither chains nor aggregations, therefore we only require one widget. Just as in the template, the parameters are enclosed in `<% %>`.
 
 The field `parameters` is an array of objects, where each object represents one of the parameters in the template. In this example, we model the identifier `pl` as a context variable since it must be defined by some import before the pattern. The file path is modeled as an argument matching the node type string.
-> **NOTE:** The names of the paramters in the template and widgets must match **exactly** the names of the parameters defined under the field `parameters`! Also, the names of the parameters must be unique in the projection.
+> **NOTE:** The names of the parameters in the template and widgets must match **exactly** the names of the parameters defined under the field `parameters`! Also, the names of the parameters must be unique in the projection.
 
 ```yaml
 - package: py-polars
