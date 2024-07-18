@@ -13,6 +13,7 @@
 - [Defining Projections](https://github.com/andretrump/puredit/wiki/Defining-Projections)
     - [YAML- or JSON-based](https://github.com/andretrump/puredit/wiki/Defining-Projections#yaml--or-json-based-projections)
     - [TypeScript-based](https://github.com/andretrump/puredit/wiki/Defining-Projections#typescript-based-projections)
+- [Using the Generators](https://github.com/andretrump/puredit/wiki/Using-the-Generators)
 ---
 
 **:wrench:&nbsp;&nbsp;For Framework Developers**
