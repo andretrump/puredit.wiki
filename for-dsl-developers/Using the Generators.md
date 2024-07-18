@@ -21,7 +21,6 @@ The generator will automatically register the projection in the package if the g
 > **NOTE:** Since the names of the projections must be unique across all packages loaded in one editor, we strongly recommend to structure the names, i.e. composing them of segments separated by colons. The first segment should be the subject of the package (e.g. `Polars` or `PyTorch`).<br />
 **Examples:** `Polars:Dataframe:Select`, `Polars:ColumnWithAlias`
 
-
 ### Generating Subprojections
 To generate a new subprojection, cd into the root projection where the subprojection should be used, execute the following command, and answer the questions asked by the generator:
 ```bash
@@ -30,3 +29,112 @@ npx puredit-generator subProjection
 The generator will automatically register the subprojection in the root projection it belongs to if the generator is executed in the root projection's folder.
 
 ## Generating Projections with Content
+To generate a projection with content, you need to provide pairs of code samples and projection samples in a file. To run the generator, cd into the projection package, execute the root projection generator as described above, and pass the relative path to the sample file with the parameter `-s`.<br/>
+**Example:**
+```bash
+npx puredit-generator rootProjection -s ../../../apps/generator/examples/py-chain-with-aggregation.txt
+```
+
+### Sample File Structure
+Consider the following sample file:
+
+```
+students.select(first_name="name", "age")
+
+lectures.select(professor="lecturer", "credits")
+
+---
+
+From students select columns
+    name as first_name.
+    age.
+end columns.
+
+From lectures select columns
+    lecturer as professor.
+    credits.
+end columns.
+```
+
+The file consists of two parts separated by `---` surrounded by empty lines:
+1. A series of at least two code samples separated by empty lines.
+2. A series of the same number of projection samples corresponding to the code samples.
+
+> **NOTE:** The empty lines between the code and projection samples as well as around the separator token `---` are mandatory! Without these newlines the file is invalid.
+
+The code samples must follow a parallel structure and may vary **only** in places where a template argument is desired.
+
+### Projection Sample Syntax
+The projection samples must follow a specific syntax to be interpreted correctly by the generator. They define the structure of the projection in terms of widgets and subprojections. The syntax can be summarized in the following rules:
+- Widgets are terminated by newlines.
+- Subprojection begin with an indent.
+- Root projections and subprojections are terminated by a period (`.`).
+
+**Examples:**
+
+A projection without chains or aggregations consists of a flat root projection with a single widget. A possible sample file would then read as follows:
+```
+table.column("first_name").trim("left")
+
+table.column("last_name").trim("right")
+
+---
+
+trim column first_name on left.
+
+trim column last_name on right.
+```
+
+---
+
+The following sample would lead to a root projection with an aggregation and two subprojections. Notice the indentation to mark the beginning of a subprojection. Further, notice that the first line of each projection sample is **not** terminated by a period, since here merely the widget ends but not the root projection. 
+```
+students.select(first_name="name", "age")
+
+lectures.select(professor="lecturer", "credits")
+
+---
+
+From students select columns
+    name as first_name.
+    age.
+end columns.
+
+From lectures select columns
+    lecturer as professor.
+    credits.
+end columns.
+```
+
+---
+
+The following example is quite complex. We aim for a projection to match chains of calls of the functions `select` and `filter`. As in similar examples, in this case, the root projection does not contain any widgets since the entire code is covered by either the chain start or the chain links. Consequently, we begin with an indented line to mark the beginning of a subprojection.
+
+Also, we observe, that subprojections can be nested: The second subprojection contains an aggregation, which in turn requires further subprojections. These are marked by a further indentation.
+
+During the generation, the generator has to map the subprojections to constructs in the code that indicate either an aggregation or a chain. In the two previous examples, there was only one possibility to do so. The generator can therefore generate the projections without further input. For the current example, this is not possible. The generator will therefore ask the user during the generation to assign parts of the code to the correct parts of the projection sample.
+
+If a series of subprojections is assigned to a chain, the first subprojection is used as the chain start, all further subprojections are used as chain links.
+
+If it is assigned to an aggregation of a node type that does not require a start pattern, all subprojections are used as aggregation parts. If the node type requires a start pattern, the first subprojection is used for the start pattern and all following subprojections are used as aggregation parts.
+```
+students.select(first_name="name", "semester").filter(age=24)
+
+lectures.select(professor="lecturer", "credits").filter(credits=8)
+
+---
+
+    Transform dataframe students by.
+    selecting columns
+        name as first_name.
+        semester.
+    end columns.
+    then filtering rows where age is 24.
+
+    Transform dataframe lectures by.
+    selecting columns
+        lecturer as professor.
+        credits.
+    end columns.
+    then filtering rows where credits is 8.
+```
