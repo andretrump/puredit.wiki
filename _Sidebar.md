@@ -16,6 +16,7 @@
 - [Using the Generators](https://github.com/andretrump/puredit/wiki/Using-the-Generators)
     - [Generating Skeletons](https://github.com/andretrump/puredit/wiki/Using-the-Generators#generating-skeletons)
     - [Generating Projections with Content](https://github.com/andretrump/puredit/wiki/Using-the-Generators#generating-projections-with-content)
+    - [End-to-End Sample](https://github.com/andretrump/puredit/wiki/Using-the-Generators#end-to-end-sample-for-generating-a-projection-with-content)
 ---
 
 **:wrench:&nbsp;&nbsp;For Framework Developers**

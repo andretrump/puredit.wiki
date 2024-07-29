@@ -138,3 +138,60 @@ lectures.select(professor="lecturer", "credits").filter(credits=8)
     end columns.
     then filtering rows where credits is 8.
 ```
+
+## End-to-End Sample for Generating a Projection with Content
+**Prerequisite:** You have cloned the repository and installed the dependencies using `npm install`.
+
+First, we generate a new projection package:
+- cd into the folder `packages/projection-libs`
+- Run the package generator with `npx puredit-generator package` and answer the questions as follows:
+    - For which language will your package be? - Python
+    - What shall be the name for your package? - test-package
+    - What shall be the name for your package? - Package to test the generator.
+
+Then, we generate the projection:
+-  cd into the newly generated folder `py-test-package`
+- Run the projection generator with `npx puredit-generator rootProjection -s ../../../apps/generator/examples/py-chain-with-aggregation.txt` and answer the questions as follows:
+    - For which language will your package be? - `Python`
+    - What shall be the display name for your projection? - `TestPackage:MyProjection`
+    - Give a description for your projection. - `A projection with chain and aggregation.`
+
+    - Select the code samples for the following projection samples:<br/>
+        Transform dataframe students by.<br/>
+        selecting columns [...] end columns.<br/>
+        then filtering rows where age is 24.<br/>
+      Choose option `0: students | filter(age=24) | select(first_name="name", "semester")`
+    - Select the code samples for the following projection samples:<br/>
+        name as first_name.<br/>
+        semester.<br/>
+      Choose option `1: first_name="name" | "semester"`
+
+    - Generating subprojection for chain start with code samples<br/>
+        students<br/>
+        lectures<br/>
+      What shall be the display name for your subprojection? - `TestPackage:ChainStart`
+    - Give a description for your subprojection. - `Chain start.`
+
+    - Generating subprojection for chain link with code samples<br/>
+        select(first_name="name", "semester")<br/>
+        select(professor="lecturer", "credits")<br/>
+      What shall be the display name for your subprojection? - `TestPackage:Select`
+    - Give a description for your subprojection. - `Select columns.`
+
+    - Generating subprojection for aggregation part with code samples<br/>
+        first_name="name"<br/>
+        professor="lecturer"<br/>
+      What shall be the display name for your subprojection? - `TestPackage:ColumnWithAlias`
+    - Give a description for your subprojection. - `Column with alias.`
+
+    - Generating subprojection for aggregation part with code samples<br/>
+        "semester"<br/>
+        "credits"<br/>
+      What shall be the display name for your subprojection? - `TestPackage:Column`
+    - Give a description for your subprojection. - `Column.`
+
+    - Generating subprojection for chain link with code samples<br/>
+        filter(age=24)<br/>
+        filter(credits=8)<br/>
+      What shall be the display name for your subprojection? - `TestPackage:Filter`
+    - Give a description for your subprojection. - `Filter.`
