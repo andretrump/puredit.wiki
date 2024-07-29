@@ -21,5 +21,6 @@
 **:wrench:&nbsp;&nbsp;For Framework Developers**
 - [Project Structure](https://github.com/andretrump/puredit/wiki/Project-Structure)
 - [VS Code Extension Architecture](https://github.com/andretrump/puredit/wiki/VS-Code-Extension-Architecture)
-- [Running and Debugging](https://github.com/andretrump/puredit/wiki/Running-and-Debugging)
+- [Run and Debug](https://github.com/andretrump/puredit/wiki/Run-and-Debug)
+- [Build and Release](https://github.com/andretrump/puredit/wiki/Build-and-Release)
 <br/>
