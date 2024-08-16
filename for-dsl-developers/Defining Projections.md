@@ -62,8 +62,8 @@ Since an aggregation of `argument_list` does not require a start pattern, we lea
   package: py-polars
   rootProjections:
   - type: rootProjection
-    name: Polars:Dataframe:Chain
-    description: Transform a dataframe.
+    name: Polars:Dataframe:AnotherChain
+    description: Transform a dataframe and store the result.
     isExpression: false
     template: "<%result%> = <%dataframeChain%>"
     segmentWidgets: 
@@ -92,17 +92,21 @@ Since an aggregation of `argument_list` does not require a start pattern, we lea
 
       linkSubProjections:
       - type: chainLink
-        name: Polars:Dataframe:DropAllNulls
-        description: Drop all nulls in dataframe.
-        template: drop_nulls()
+        name: Polars:Dataframe:Shift
+        description: Shift the rows in a dataframe.
+        template: shift(<%numberOfRows%>)
         segmentWidgets:
-        - "removing nulls in all columns"
-        parameters: []
+        - "shifting rows by <%numberOfRows%>"
+        parameters:
+        - type: argument
+          name: numberOfRows
+          nodeTypes:
+            - integer
 
       - type: chainLink
-        name: Polars:Dataframe:SelectColumns
+        name: Polars:Dataframe:SelectList
         description: Select columns from a dataframe.
-        template: select<%columns%>
+        template: select(<%columns%>)
         segmentWidgets:
         - "selecting column(s)"
         - "end columns"
@@ -112,7 +116,7 @@ Since an aggregation of `argument_list` does not require a start pattern, we lea
           nodeType: list
           partSubProjections:
           - type: aggregationPart
-            name: Polars:Column
+            name: Polars:AnotherColumn
             description: Column to select from a dataframe.
             template: "<%columnName%>"
             segmentWidgets:
@@ -122,22 +126,6 @@ Since an aggregation of `argument_list` does not require a start pattern, we lea
               name: columnName
               nodeTypes:
               - string
-
-          - type: aggregationPart
-            name: Polars:ColumnWithAlias
-            description: Column with alias to select from a dataframe.
-            template: "<%columnAlias%>=<%columnName%>"
-            segmentWidgets:
-            - "<%columnName%> as <%columnAlias%>"
-            parameters:
-            - type: argument
-              name: columnName
-              nodeTypes:
-              - string
-            - type: argument
-              name: columnAlias
-              nodeTypes:
-              - identifier
 ```
 
 ### Adding a subprojection to an existing projection
