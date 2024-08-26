@@ -18,6 +18,8 @@ The field `segmentWidgets` is an array of strings defining the widgets to replac
 
 The field `parameters` is an array of objects, where each object represents one of the parameters in the template. In this example, we model the identifier `pl` as a context variable since it must be defined by some import before the pattern. The file path is modeled as an argument matching the node type string.
 
+> **NOTE:** The pattern matching algorithm allows to define template arguments matching multiple arbirary node types (both leaf and non-leaf node types). However, the [TextInput](https://github.com/andretrump/puredit/blob/main/packages/projections/controls/TextInput.svelte) control used to display them is only designed to handle arguments matching strings, integers, **or** identifiers. Combinations of these or other nodes types will also be displayed but the user experience editing them will probably be bad!
+
 > **NOTE:** The names of the projections loaded in an editor must be unique across **all** packages! Overwriting existing projections (i.e. creating a projection with the same name as an existing projection) is **not** supported an results in undefined behavior!
 
 > **NOTE:** The names of the parameters in the template and widgets must match **exactly** the names of the parameters defined under the field `parameters`! Also, the names of the parameters must be unique in the projection.
