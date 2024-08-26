@@ -35,6 +35,8 @@ To generate a projection with content, you need to provide pairs of code samples
 npx puredit-generator rootProjection -s ../../../apps/generator/examples/py-chain-with-aggregation.txt
 ```
 
+> **LIMITATIONS:** Currently the generation of aggregations with start patterns as well as content generation of dedicated subprojections with content is not supported, insted, they must be generated with the root projection as in the examples below.
+
 ### Sample File Structure
 Consider the following sample file:
 
